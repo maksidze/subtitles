@@ -1,5 +1,12 @@
 #pragma once
 
+#define _WIN32_WINNT 0x0A00
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+
+#include <winsock2.h>
+#include <ws2tcpip.h>
+
 #include <new>
 void* operator new[](size_t size, const char* pName, int flags, unsigned debugFlags, const char* file, int line);
 void* operator new[](size_t size, size_t alignment, size_t alignmentOffset, const char* pName, int flags,
@@ -28,7 +35,7 @@ void* operator new[](size_t size, size_t alignment, size_t alignmentOffset, cons
 
 #pragma warning(pop)
 
-#define WIN32_LEAN_AND_MEAN
+//#define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
 
 using namespace std::literals;

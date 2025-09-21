@@ -23,7 +23,10 @@ namespace Subtitles
 			for (RE::SubtitleInfo& subtitleInfo : subtitleManager->subtitles) {
 				myManager->AddSubtitle(&subtitleInfo);
 			}
-
+			//if (subtitleManager->subtitles.empty()) {
+			//	return;
+			//}
+			//myManager->AddSubtitle(&subtitleManager->subtitles[0]);
 			myManager->ShowSubtitles();
 		}
 		static inline REL::Relocation<decltype(UpdatePCMod)> UpdatePC;

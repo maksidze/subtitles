@@ -31,6 +31,7 @@ target_sources(
 	PRIVATE
 	src/SubtitleManager.cpp
 	src/NPCNameProvider.cpp
+	src/TaskRunner.cpp
 )
 
 target_include_directories(

@@ -1,5 +1,8 @@
 #include <vector>
-
+#include <unordered_map>
+#include <string>
+#include <shared_mutex>   // C++17
+#include <optional>
 #include "Configuration.h"
 
 namespace Subtitles
@@ -10,6 +13,69 @@ namespace Subtitles
 	// 	RE::BSString subtitle;
 	// 	float distance;
 	// };
+	class TranslatedSubtitle
+	{
+	public:
+		static TranslatedSubtitle& Instance()
+		{
+			static TranslatedSubtitle inst;  // thread-safe (Meyers' singleton)
+			return inst;
+		}
+
+		// записать/обновить перевод
+		void set(std::string key, std::string value)
+		{
+			std::unique_lock lock(m_);
+			dict_[std::move(key)] = std::move(value);
+		}
+
+		// получить перевод по ключу (копией)
+		std::optional<std::string> get(const std::string& key) const
+		{
+			std::shared_lock lock(m_);
+			if (auto it = dict_.find(key); it != dict_.end())
+				return it->second;  // возвращаем копию, не ссылку!
+			return std::nullopt;
+		}
+
+		// удалить
+		void erase(const std::string& key)
+		{
+			std::unique_lock lock(m_);
+			dict_.erase(key);
+		}
+
+		// сделать снимок для длинного перечисления без удержания мьютекса
+		std::unordered_map<std::string, std::string> snapshot() const
+		{
+			std::shared_lock lock(m_);
+			return dict_;  // копия
+		}
+
+	private:
+		TranslatedSubtitle() = default;
+		mutable std::shared_mutex m_;
+		std::unordered_map<std::string, std::string> dict_;
+	};
+	
+class LastSubtitle
+	{
+	public:
+		static LastSubtitle& Instance() noexcept
+		{
+			static LastSubtitle ls;
+			return ls;
+		}
+
+		std::string speaker;
+		std::string subtitle;
+
+		LastSubtitle(const LastSubtitle&) = delete;
+		LastSubtitle& operator=(const LastSubtitle&) = delete;
+
+	private:
+		LastSubtitle() = default;
+	};
 
 	class SubtitleManager
 	{
@@ -29,6 +95,8 @@ namespace Subtitles
 		uint32_t maxDisplayedSubtitles = Subtitles::Configuration::GetSingleton()->numDisplayedSubtitles;
 
 		std::vector<RE::SubtitleInfo*> activeSubtitles;
+
+		bool isRussian(std::string text);
 
 	protected:
 		SubtitleManager() = default;
